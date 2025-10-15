@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Avaliação Teórica</title>
+  <style>
+    :root {
+      --bg: #0b1021;
+      --card: #121935;
+      --muted: #aab3cf;
+      --text: #e9edff;
+      --accent: #7c9cff;
+      --warn: #ffb86b;
+      --error: #ff6b6b;
+      --ok: #59d98e;
+      --shadow: 0 10px 30px rgba(0,0,0,.3);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 80% -20%, #1c2450 0%, transparent 60%),
+                  radial-gradient(900px 600px at -10% 110%, #1b2a5f 0%, transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(6px);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    h1 {
+      font-size: 1.7rem;
+      margin: 0 0 8px 0;
+      letter-spacing: 0.3px;
+    }
+    p.subtitle {
+      margin: 0 0 22px 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .field {
+      padding: 14px 14px;
+      border-radius: 14px;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(10, 14, 38, 0.65);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124,156,255,.15); }
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hint {
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      font-size: .9rem; color: var(--muted);
+    }
+    .sum.ok { color: var(--ok); }
+    .sum.warn { color: var(--warn); }
+    .sum.error { color: var(--error); }
+    .result {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.2);
+      background: rgba(255,255,255,.03);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    .result.empty { color: var(--muted); font-style: italic; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0b1021;
+      font-weight: 700;
+      letter-spacing: .2px;
+      transition: transform .05s ease, filter .2s ease;
+    }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.18); }
+    button:active { transform: translateY(1px); }
+    button[disabled] { opacity: .55; cursor: not-allowed; }
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+    .badge { font-size: .8rem; opacity: .9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="region" aria-label="Calculadora de Avaliação Teórica">
+      <h1>Calculadora de Avaliação Teórica</h1>
+      <p class="subtitle">A avaliação sempre vale <strong>10,0</strong> pontos e é composta por <em>Questões Objetivas</em> + <em>Questões Subjetivas</em>.</p>
+
+      <div class="grid" aria-live="polite">
+        <div>
+          <label for="qtdObj">Quantidade de Questões <em>Objetivas</em></label>
+          <input id="qtdObj" class="field" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 20" />
+          <div class="hint">Informe um número inteiro (pode ser 0).</div>
+        </div>
+        <div>
+          <label for="valObj">Valor das <em>Objetivas</em> (em pontos)</label>
+          <input id="valObj" class="field" type="text" inputmode="decimal" placeholder="ex.: 6,0" />
+          <div class="hint">Dica: use vírgula ou ponto. As <strong>objetivas</strong> + <strong>subjetivas</strong> devem somar 10.</div>
+        </div>
+        <div>
+          <label for="qtdSub">Quantidade de Questões <em>Subjetivas</em></label>
+          <input id="qtdSub" class="field" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 4" />
+          <div class="hint">Informe um número inteiro (pode ser 0).</div>
+        </div>
+        <div>
+          <label for="valSub">Valor das <em>Subjetivas</em> (em pontos)</label>
+          <input id="valSub" class="field" type="text" inputmode="decimal" placeholder="ex.: 4,0" />
+          <div class="hint">Lembre-se: <strong>objetivas</strong> + <strong>subjetivas</strong> = 10,0.</div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px; align-items: end;">
+        <div>
+          <label for="peso">Peso da Avaliação <span class="badge pill">em % na média final</span></label>
+          <input id="peso" class="field" type="text" inputmode="decimal" placeholder="ex.: 30%" />
+          <div class="hint">Ex.: 30 = 30% do boletim. (Se sua escola usa “peso 2/3”, veja a dica abaixo.)</div>
+        </div>
+        <div class="inline" style="justify-content: space-between;">
+          <div class="pill sum" id="sumInfo">—</div>
+          <div class="pill">Precisão: <select id="precisao" class="field" style="width: auto; padding: 8px 12px;">
+            <option value="1">1 casa</option>
+            <option value="2" selected>2 casas</option>
+            <option value="3">3 casas</option>
+            <option value="4">4 casas</option>
+          </select></div>
+        </div>
+      </div>
+
+      <div class="result empty" id="resultado">Preencha os campos para ver a frase com os valores por questão…</div>
+
+      <div class="actions">
+        <button id="copiar" disabled>Copiar frase</button>
+        <button id="limpar" class="secondary" type="button">Limpar</button>
+      </div>
+
+      <footer>
+        <p class="hint">Usa <em>pesos por fator</em> (ex.: Prova = peso 2, Trabalho = peso 1)? Converta para percentual dividindo pelo total de pesos e multiplicando por 100. Ex.: se os pesos são 2 + 1 + 1 = 4, então a Prova vale <strong>2/4 = 50%</strong> no boletim.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const qtdObj = el('qtdObj');
+    const valObj = el('valObj');
+    const qtdSub = el('qtdSub');
+    const valSub = el('valSub');
+    const peso = el('peso');
+    const resultado = el('resultado');
+    const copiar = el('copiar');
+    const limpar = el('limpar');
+    const sumInfo = el('sumInfo');
+    const precisao = el('precisao');
+
+    const parseNum = (v) => {
+      if (v == null) return null;
+      const s = String(v).trim().replace('%','').replace(',', '.');
+      if (!s) return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const format = (n, decs) => {
+      try {
+        return n.toLocaleString('pt-BR', { minimumFractionDigits: decs, maximumFractionDigits: decs });
+      } catch (e) {
+        return n.toFixed(decs).replace('.', ',');
+      }
+    };
+
+    const diffOK = (a,b,eps=0.001) => Math.abs(a-b) <= eps;
+
+    const compute = () => {
+      const qO = parseNum(qtdObj.value) ?? 0;
+      const qS = parseNum(qtdSub.value) ?? 0;
+      const vO = parseNum(valObj.value) ?? 0;
+      const vS = parseNum(valSub.value) ?? 0;
+      const p = parseNum(peso.value) ?? 0;
+      const decs = parseInt(precisao.value, 10) || 2;
+
+      const sum = vO + vS;
+      let sumClass = 'sum ';
+      let sumText = `Soma dos valores: ${format(sum, 2)} / 10,00`;
+      if (diffOK(sum, 10)) { sumClass += 'ok'; sumText += ' ✅'; }
+      else if (sum === 0) { sumClass += 'warn'; sumText += ' — preencha os valores'; }
+      else { sumClass += 'error'; sumText += ' ⚠️ Ajuste para fechar 10,00'; }
+      sumInfo.className = sumClass; sumInfo.textContent = sumText;
+
+      // Evita divisão por zero
+      const valPorObj = qO > 0 ? vO / qO : 0;
+      const valPorSub = qS > 0 ? vS / qS : 0;
+      const w = p / 100; // peso em %
+      const valPorObjPond = valPorObj * w;
+      const valPorSubPond = valPorSub * w;
+
+      // Monta a frase final
+      const frase = `Uma objetiva vale ${format(valPorObj, decs)} e uma subjetiva vale ${format(valPorSub, decs)}. ` +
+        `Na média (depois de aplicar o peso da avaliação), cada objetiva vale ${format(valPorObjPond, decs)} e cada subjetiva vale ${format(valPorSubPond, decs)}.`;
+
+      const camposPreenchidos = (qO + qS) > 0 && (vO > 0 || vS > 0) && p >= 0;
+
+      if (!camposPreenchidos) {
+        resultado.textContent = 'Preencha os campos para ver a frase com os valores por questão…';
+        resultado.classList.add('empty');
+        copiar.disabled = true;
+        return;
+      }
+
+      resultado.textContent = frase;
+      resultado.classList.remove('empty');
+      // Habilita copiar mesmo se a soma não for 10, para o caso de uso livre
+      copiar.disabled = false;
+    };
+
+    const copiarFrase = async () => {
+      const texto = resultado.textContent?.trim();
+      if (!texto || resultado.classList.contains('empty')) return;
+      try {
+        await navigator.clipboard.writeText(texto);
+        copiar.textContent = 'Copiado!';
+        setTimeout(() => (copiar.textContent = 'Copiar frase'), 1400);
+      } catch (e) {
+        alert('Não foi possível copiar automaticamente. Selecione e copie o texto manualmente.');
+      }
+    };
+
+    const limparTudo = () => {
+      [qtdObj, valObj, qtdSub, valSub, peso].forEach(i => i.value = '');
+      resultado.textContent = 'Preencha os campos para ver a frase com os valores por questão…';
+      resultado.classList.add('empty');
+      copiar.disabled = true;
+      compute();
+    };
+
+    [qtdObj, valObj, qtdSub, valSub, peso, precisao].forEach(i => i.addEventListener('input', compute));
+    copiar.addEventListener('click', (e) => { e.preventDefault(); copiarFrase(); });
+    limpar.addEventListener('click', limparTudo);
+
+    // Estado inicial
+    compute();
+  </script>
+</body>
+</html>
